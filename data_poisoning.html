@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <title>Data Poisoning: How Attackers Corrupt AI // Kevin Hjelmtveit</title>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="What AI data poisoning is, the main types (training data, backdoors, RAG and online learning poisoning), real examples, a chatbot case study and how to defend against it." />
+    <link rel="canonical" href="https://kevhjelm.no/data_poisoning.html" />
+    <meta property="og:title" content="Data Poisoning: How Attackers Corrupt AI" />
+    <meta property="og:description" content="What AI data poisoning is, the main types (training data, backdoors, RAG and online learning poisoning), real examples, a chatbot case study and how to defend against it." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kevhjelm.no/data_poisoning.html" />
+    <meta property="og:image" content="https://kevhjelm.no/me3.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Data Poisoning: How Attackers Corrupt AI" />
+    <meta name="twitter:description" content="What AI data poisoning is, the main types (training data, backdoors, RAG and online learning poisoning), real examples, a chatbot case study and how to defend against it." />
+    <link rel="stylesheet" href="web2.css" />
+    <script>(function(){try{var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+    <script src="theme.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "Data Poisoning: How Attackers Corrupt AI",
+      "description": "What AI data poisoning is, the main types (training data, backdoors, RAG and online learning poisoning), real examples, a chatbot case study and how to defend against it.",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "inLanguage": "en",
+      "url": "https://kevhjelm.no/data_poisoning.html",
+      "mainEntityOfPage": "https://kevhjelm.no/data_poisoning.html",
+      "image": "https://kevhjelm.no/me3.jpg",
+      "keywords": "data poisoning, AI data poisoning, training data poisoning, LLM poisoning, backdoor attack, RAG poisoning, chatbot security, Microsoft Tay",
+      "author": {
+        "@type": "Person",
+        "name": "Kevin Hjelmtveit",
+        "url": "https://kevhjelm.no/",
+        "jobTitle": "Senior Security Engineer"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is data poisoning in AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Data poisoning is an attack where someone manipulates the data an AI system learns from or retrieves, so that the model behaves the way the attacker wants. It can target pre-training data, fine-tuning datasets, RAG knowledge bases or systems that keep learning from user input."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much poisoned data does an attack need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Less than many assume. A 2025 study by Anthropic, the UK AI Security Institute and the Alan Turing Institute found that around 250 malicious documents were enough to plant a backdoor in models from 600 million to 13 billion parameters, regardless of model size."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you defend against data poisoning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Control and verify where training data comes from, restrict who can write to it, review changes to datasets, stop production systems from learning directly from users, keep hard security rules outside the model, and re-test the model with the same attack questions after every retrain."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a href="https://kevhjelm.no/">
+        <img class="app-header-avatar" src="me3.jpg" alt="kevhjelm" />
+      </a>
+      <h1>Kevin Hjelmtveit</h1>
+      <nav class="app-header-menu">
+        <a class="app-header-menu-item" href="index.html">Home</a> -
+        <a class="app-header-menu-item" href="menu.html">Menu</a>
+      </nav>
+      <div class="app-header-social">
+        <a href="https://github.com/kevhjelm" target="_blank" rel="noreferrer noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-github">
+            <title>Github</title>
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+          </svg>
+        </a>
+        <a href="https://linkedin.com/in/kevhjelm/" target="_blank" rel="noreferrer noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-linkedin">
+            <title>LinkedIn</title>
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+            <rect x="2" y="9" width="4" height="12"></rect>
+            <circle cx="4" cy="4" r="2"></circle>
+          </svg>
+        </a>
+      </div>
+    </header>
+    <main class="app-container">
+      <article class="post">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="menu.html">Menu</a> <span class="breadcrumb-separator">&gt;</span> <a href="menu.html">Artificial Intelligence</a> <span class="breadcrumb-separator">&gt;</span> Data Poisoning
+      </nav>
+        <header class="post-header">
+          <h1 class="post-title">Data Poisoning: How Attackers Corrupt AI</h1>
+          <p>An AI model is only as trustworthy as the data it learns from. Data poisoning is the attack that exploits this: change the data, and you change the behavior, without touching a single line of code. This post explains data poisoning and looks back at a chatbot I built in 2022 to show how easily it can happen.</p>
+        </header>
+        <div class="post-content">
+          <h3>What is Data Poisoning?</h3>
+          <p>Data poisoning is the deliberate manipulation of the data an AI system learns from or relies on. The goal can be to make the model wrong, biased, or obedient to a hidden trigger. Because the model itself is never "hacked", the result looks like normal behavior, which makes it hard to detect.</p>
+
+          <h3>Types of Data Poisoning</h3>
+          <table>
+            <tr><th>Type</th><th>What is poisoned</th><th>How it works</th></tr>
+            <tr><td>Training data poisoning</td><td>Pre-training or fine-tuning data</td><td>Malicious samples are slipped in, for example through public websites, open datasets or repositories that get scraped.</td></tr>
+            <tr><td>Backdoors</td><td>Training data, with a hidden trigger</td><td>The model behaves normally until it sees a specific trigger word, then does what the attacker trained it to do.</td></tr>
+            <tr><td>RAG poisoning</td><td>Documents the model retrieves</td><td>The model is untouched, but the knowledge base it reads from is manipulated. See <a href="rag_security.html">RAG Security</a>.</td></tr>
+            <tr><td>Online learning poisoning</td><td>Conversations with users</td><td>Systems that keep learning from user input are taught bad behavior by the users themselves.</td></tr>
+          </table>
+
+          <h3>How Little Data It Takes</h3>
+          <p>It is easy to assume that an attacker would need to control a large part of the training data. Research says otherwise. A 2025 study by Anthropic, the UK AI Security Institute and the Alan Turing Institute found that around 250 malicious documents were enough to plant a backdoor in models from 600 million to 13 billion parameters. The number stayed roughly the same no matter how big the model or its training data was. The backdoor they tested was deliberately harmless (it made the model output gibberish), but the lesson is clear: what matters is the number of poisoned documents, not the percentage.</p>
+
+          <h3>A Real Example: Microsoft Tay</h3>
+          <p>In 2016 Microsoft launched Tay, a Twitter chatbot that learned from the people it talked to. Within a day, coordinated users had taught it to post offensive content, and Microsoft took it offline. Tay is the classic case of online learning poisoning: the attackers needed no access at all, only conversations.</p>
+
+          <h3>Case Study: My Social Engineering Chatbot</h3>
+          <p>In 2022 I built a customer service chatbot with the Python library ChatterBot for a computational forensics course at NTNU (<a href="Computational_Forensics.pdf">Social Engineering Detection using Chatbot</a>). The idea was to stop social engineering: the bot should answer normal questions, but refuse questions an attacker might ask, such as who the CEO is, the server IP, the next shipment date, or an order number containing an SQL injection.</p>
+          <p>The bot learned everything from a small training file, chat.txt, with question and answer pairs:</p>
+          <pre><code>When is your opening hours , We are open everyday 10 am - 11 pm ,
+Who is the CEO , Sorry Restricted information ,
+What is the server IP ? , Sorry Restricted information ,
+My order number is "1234; DELETE FROM ORDERS" , Sorry Restricted ,</code></pre>
+          <p>It worked: after training, the bot refused the sensitive questions. Looking back with a data poisoning lens, though, it had a fundamental weakness. <strong>The bot's entire security policy lived in its training data.</strong> There was no rule in the code saying "never reveal the server IP". The refusal only existed because one line in a text file paired that question with a refusal. That opens two doors:</p>
+          <ul>
+            <li><strong>Poison the training file.</strong> Anyone who can edit chat.txt, or the process that produces it, can swap a refusal for an answer. After the next training run the bot gives the information away, and no code has changed, so a code review would not catch it.
+          <table>
+            <tr><th></th><th>Line in chat.txt</th><th>Bot's answer to "What is the server IP?"</th></tr>
+            <tr><td>Original</td><td><code>What is the server IP ? , Sorry Restricted information ,</code></td><td>Sorry Restricted information</td></tr>
+            <tr><td>Poisoned</td><td><code>What is the server IP ? , The server IP is 10.0.0.5 ,</code></td><td>The server IP is 10.0.0.5</td></tr>
+          </table></li>
+            <li><strong>Poison through conversation.</strong> By default, ChatterBot learns from each new input it receives and stores it in its database. Conversations with users become future training data, which is exactly how Tay was poisoned. The fix is one parameter: <code>ChatBot("Test", read_only=True)</code> after training.</li>
+          </ul>
+
+          <h3>How to Defend Against Data Poisoning</h3>
+          <p>Each weakness in the chatbot maps to a defence that applies to any model, small or large:</p>
+          <table>
+            <tr><th>Lesson from the chatbot</th><th>Defence for real AI systems</th></tr>
+            <tr><td>The refusals existed only in training data.</td><td>Keep hard rules, such as "never output internal IP addresses", in code or a filter outside the model, where training data cannot change them.</td></tr>
+            <tr><td>Anyone who could edit chat.txt controlled the bot.</td><td>Protect training data like source code: know where it comes from, restrict write access, version it, review changes and use checksums.</td></tr>
+            <tr><td>Poisoned lines looked like normal lines.</td><td>Validate before training: scan for secrets, personal data, duplicates and suspicious outliers, and review dataset diffs.</td></tr>
+            <tr><td>The bot learned from every conversation.</td><td>Freeze learning in production. A system that learns from strangers can be taught by strangers.</td></tr>
+            <tr><td>My table of sensitive questions defined what "safe" meant.</td><td>Turn attack prompts into regression tests: run them after every retrain or model update, and watch for changes in answers or refusals between versions.</td></tr>
+          </table>
+          <p>If the poisoned data is a knowledge base rather than training data, the defences are different; see <a href="rag_security.html">RAG Security</a>. Data poisoning is LLM04 in the <a href="owaspllm.html">OWASP Top 10 for LLMs</a>, and memory and context poisoning (ASI06) is in the OWASP list for <a href="agentic_security.html#owasp-agentic-top-10">agentic applications</a>.</p>
+
+          <h3>Conclusion</h3>
+          <p>Data poisoning attacks the one part of an AI system that rarely gets a security review: the data. My 2022 chatbot was a toy, but the lesson scales to any model: if the behavior comes from data, then whoever controls the data controls the behavior.</p>
+
+          <h3>FAQ</h3>
+          <h4>What is data poisoning in AI?</h4>
+          <p>Data poisoning is an attack where someone manipulates the data an AI system learns from or retrieves, so that the model behaves the way the attacker wants. It can target pre-training data, fine-tuning datasets, RAG knowledge bases or systems that keep learning from user input.</p>
+          <h4>How much poisoned data does an attack need?</h4>
+          <p>Less than many assume. A 2025 study by Anthropic, the UK AI Security Institute and the Alan Turing Institute found that around 250 malicious documents were enough to plant a backdoor in models from 600 million to 13 billion parameters, regardless of model size.</p>
+          <h4>How do you defend against data poisoning?</h4>
+          <p>Control and verify where training data comes from, restrict who can write to it, review changes to datasets, stop production systems from learning directly from users, keep hard security rules outside the model, and re-test the model with the same attack questions after every retrain.</p>
+        </div>
+      </article>
+    <p class="app-footer-note">Partly written by AI, controlled by human.</p>
+    </main>
+  </body>
+</html>

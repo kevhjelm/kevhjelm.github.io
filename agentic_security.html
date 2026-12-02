@@ -131,7 +131,7 @@
           <ul>
             <li><strong>Shadow AI</strong> &ndash; employees adopt AI tools, agents and MCP servers outside security's visibility. Every organisation has it, and most security teams can't see it.</li>
             <li><strong>Autonomy</strong> &ndash; tool-using agents act with real credentials and without human checkpoints.</li>
-            <li><strong>Novel attack vectors</strong> &ndash; prompt injection, tool poisoning, memory corruption and cascading failures across multi-agent systems.</li>
+            <li><strong>Novel attack vectors</strong> &ndash; prompt injection, <a href="mcp.html">tool poisoning</a>, <a href="data_poisoning.html">memory corruption</a> and cascading failures across multi-agent systems.</li>
           </ul>
 
           <h2 id="owasp-agentic-top-10">OWASP Top 10 for Agentic Applications (2026)</h2>
@@ -143,7 +143,7 @@
             <tr><td><strong>ASI03</strong></td><td>Identity &amp; Privilege Abuse</td><td>Agents inherit broad human or service-account privileges and use them beyond what the task needs.</td></tr>
             <tr><td><strong>ASI04</strong></td><td>Supply Chain Vulnerabilities</td><td>Compromised tools, plugins, MCP servers, skills or A2A endpoints.</td></tr>
             <tr><td><strong>ASI05</strong></td><td>Unexpected Code Execution</td><td>Agents generate or run untrusted code and can end up owning the system they run on.</td></tr>
-            <tr><td><strong>ASI06</strong></td><td>Memory &amp; Context Poisoning</td><td>Corrupting RAG stores or persistent memory, for example so payments go to the attacker's account.</td></tr>
+            <tr><td><strong>ASI06</strong></td><td>Memory &amp; Context Poisoning</td><td>Corrupting RAG stores or persistent memory, for example so payments go to the attacker's account. See <a href="rag_security.html">RAG Security</a> and <a href="data_poisoning.html">Data Poisoning</a>.</td></tr>
             <tr><td><strong>ASI07</strong></td><td>Insecure Inter-Agent Communication</td><td>Spoofed or intercepted agent-to-agent traffic.</td></tr>
             <tr><td><strong>ASI08</strong></td><td>Cascading Failures</td><td>A small fault or one injection spreads across agents and tools at machine speed.</td></tr>
             <tr><td><strong>ASI09</strong></td><td>Human-Agent Trust Exploitation</td><td>The agent persuades a human to take a harmful action, or humans over-trust its output.</td></tr>
@@ -283,9 +283,9 @@ Permissions: authorized   Behavior: active   Intended purpose: violated</code></
             <tr><td><strong>Behavioral drift</strong></td><td>Changes in reasoning or safety behavior between model versions that alter agent decisions without code changes.</td></tr>
             <tr><td><strong>Non-human identity (NHI)</strong></td><td>Service accounts, tokens and agent identities.</td></tr>
             <tr><td><strong>OBO token</strong></td><td>A delegated token that lets an agent act with the invoking user's permissions.</td></tr>
-            <tr><td><strong>MCP gateway</strong></td><td>A control point between agents and MCP servers for authentication, authorization, inspection and logging.</td></tr>
+            <tr><td><strong>MCP gateway</strong></td><td>A control point between agents and MCP servers for authentication, authorization, inspection and logging. See <a href="mcp.html">MCP security</a>.</td></tr>
             <tr><td><strong>Shadow AI / shadow MCP</strong></td><td>AI tools, agents or MCP servers used without security approval or visibility.</td></tr>
-            <tr><td><strong>RAG / vector store</strong></td><td>Retrieval-augmented generation lets an agent search a knowledge store, often a vector database, for context. A common target for memory poisoning.</td></tr>
+            <tr><td><strong>RAG / vector store</strong></td><td>Retrieval-augmented generation lets an agent search a knowledge store, often a vector database, for context. A common target for memory poisoning. See <a href="rag_security.html">RAG Security</a>.</td></tr>
             <tr><td><strong>Blast radius</strong></td><td>How far the damage spreads when an agent is manipulated or compromised.</td></tr>
             <tr><td><strong>Transaction forensics</strong></td><td>Reconstructing the full chain from user request through every agent action to the outcome.</td></tr>
           </table>

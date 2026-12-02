@@ -257,6 +257,33 @@ pre code {
   max-width: 100%
 }
 
+/* Comparison tables in articles */
+.post-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1em 0 1.5em;
+  border-collapse: collapse;
+  font-size: .95em
+}
+
+.post-content th,
+.post-content td {
+  padding: .55em .9em;
+  border: 1px solid var(--color-overlay-30);
+  text-align: left;
+  vertical-align: top
+}
+
+.post-content th {
+  color: var(--color-heading);
+  background: var(--color-bg-alt)
+}
+
+.post-content tr:nth-child(even) td {
+  background: var(--color-overlay-10)
+}
+
 .post-meta {
   font-size: .8em
 }

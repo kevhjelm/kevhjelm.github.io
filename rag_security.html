@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <title>RAG Security: Risks in Retrieval-Augmented Generation // Kevin Hjelmtveit</title>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="What RAG security is: how retrieval-augmented generation works, its main risks (oversharing, knowledge base poisoning, prompt injection, embedding inversion) and how to secure a RAG system." />
+    <link rel="canonical" href="https://kevhjelm.no/rag_security.html" />
+    <meta property="og:title" content="RAG Security: Risks in Retrieval-Augmented Generation" />
+    <meta property="og:description" content="What RAG security is: how retrieval-augmented generation works, its main risks (oversharing, knowledge base poisoning, prompt injection, embedding inversion) and how to secure a RAG system." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://kevhjelm.no/rag_security.html" />
+    <meta property="og:image" content="https://kevhjelm.no/me3.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="RAG Security: Risks in Retrieval-Augmented Generation" />
+    <meta name="twitter:description" content="What RAG security is: how retrieval-augmented generation works, its main risks (oversharing, knowledge base poisoning, prompt injection, embedding inversion) and how to secure a RAG system." />
+    <link rel="stylesheet" href="web2.css" />
+    <script>(function(){try{var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+    <script src="theme.js" defer></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "headline": "RAG Security: Risks in Retrieval-Augmented Generation",
+      "description": "What RAG security is: how retrieval-augmented generation works, its main risks (oversharing, knowledge base poisoning, prompt injection, embedding inversion) and how to secure a RAG system.",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "inLanguage": "en",
+      "url": "https://kevhjelm.no/rag_security.html",
+      "mainEntityOfPage": "https://kevhjelm.no/rag_security.html",
+      "image": "https://kevhjelm.no/me3.jpg",
+      "keywords": "RAG security, retrieval-augmented generation security, RAG poisoning, vector database security, embedding inversion, prompt injection, LLM security",
+      "author": {
+        "@type": "Person",
+        "name": "Kevin Hjelmtveit",
+        "url": "https://kevhjelm.no/",
+        "jobTitle": "Senior Security Engineer"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is RAG security?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RAG security is the protection of retrieval-augmented generation systems: the documents in the knowledge base, the vector database that stores their embeddings, the retrieval step that picks what the model sees, and the answers it produces. The main risks are oversharing, knowledge base poisoning, indirect prompt injection and leakage through embeddings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is RAG safer than fine-tuning?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For sensitive data, usually yes. RAG keeps data outside the model, so you can delete a document or change who may retrieve it. Fine-tuning writes data into the model weights, where it cannot be selectively removed. RAG still leaks if retrieval ignores permissions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are embeddings sensitive data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Research such as Vec2Text has shown that text can be reconstructed from its embeddings with high accuracy, so a vector database should be protected like the documents it was built from."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a href="https://kevhjelm.no/">
+        <img class="app-header-avatar" src="me3.jpg" alt="kevhjelm" />
+      </a>
+      <h1>Kevin Hjelmtveit</h1>
+      <nav class="app-header-menu">
+        <a class="app-header-menu-item" href="index.html">Home</a> -
+        <a class="app-header-menu-item" href="menu.html">Menu</a>
+      </nav>
+      <div class="app-header-social">
+        <a href="https://github.com/kevhjelm" target="_blank" rel="noreferrer noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-github">
+            <title>Github</title>
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+          </svg>
+        </a>
+        <a href="https://linkedin.com/in/kevhjelm/" target="_blank" rel="noreferrer noopener">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-linkedin">
+            <title>LinkedIn</title>
+            <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+            <rect x="2" y="9" width="4" height="12"></rect>
+            <circle cx="4" cy="4" r="2"></circle>
+          </svg>
+        </a>
+      </div>
+    </header>
+    <main class="app-container">
+      <article class="post">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="menu.html">Menu</a> <span class="breadcrumb-separator">&gt;</span> <a href="menu.html">Artificial Intelligence</a> <span class="breadcrumb-separator">&gt;</span> RAG Security
+      </nav>
+        <header class="post-header">
+          <h1 class="post-title">RAG Security: Risks in Retrieval-Augmented Generation</h1>
+          <p>Retrieval-Augmented Generation (RAG) is how most companies connect a language model to their own documents. It is also a new place for data to leak and for attackers to plant content. This post covers how RAG works, the main RAG security risks and how to reduce them.</p>
+        </header>
+        <div class="post-content">
+          <h3>What is RAG?</h3>
+          <p>RAG lets a model answer with information it was never trained on. Instead of changing the model, the application looks up relevant documents at question time and pastes them into the prompt as context. The model stays the same; the knowledge lives in a separate store that you control.</p>
+
+          <h3>How Does It Work?</h3>
+          <ol>
+            <li><strong>Ingest:</strong> documents (SharePoint, Confluence, PDFs, tickets) are split into chunks.</li>
+            <li><strong>Embed:</strong> each chunk is turned into an embedding, a list of numbers that captures its meaning, and stored in a vector database.</li>
+            <li><strong>Retrieve:</strong> the user's question is embedded too, and the most similar chunks are fetched.</li>
+            <li><strong>Generate:</strong> the retrieved chunks and the question are sent to the model, which writes the answer.</li>
+          </ol>
+
+          <h3>RAG vs Fine-tuning vs Pre-training</h3>
+          <p>There are three ways a model gets its knowledge, and each has a different data risk:</p>
+          <table>
+            <tr><th>Method</th><th>Where the data ends up</th><th>Main risk</th></tr>
+            <tr><td>Pre-training</td><td>In the model weights, from web-scale data</td><td>Memorized sensitive or toxic data that cannot be removed</td></tr>
+            <tr><td>Fine-tuning</td><td>In the model weights, from your curated dataset</td><td>Internal data baked into the model permanently</td></tr>
+            <tr><td>RAG</td><td>Outside the model, in a vector database</td><td>Users retrieving documents they should not see</td></tr>
+          </table>
+          <p>For the basics of how models are trained, see <a href="ml.html">Machine Learning Basics</a>. RAG is usually the safer choice for company data because you can delete a document or change its access. But "outside the model" does not mean "safe".</p>
+
+          <h3>RAG Security Risks</h3>
+          <h4>1. Oversharing and broken permissions</h4>
+          <p>The most common RAG problem is not an attack. If the pipeline indexes everything with one service account, every user can retrieve every chunk, including HR files, salaries and contracts they could never open directly. A RAG assistant makes old oversharing problems instantly searchable.</p>
+
+          <h4>2. Knowledge base poisoning</h4>
+          <p>Anyone who can write to a source the pipeline indexes, such as a wiki page, a shared folder or a support ticket, can plant content that the model will later treat as fact. The PoisonedRAG research (USENIX Security 2025) showed that injecting just five crafted texts per target question into a knowledge base of millions of documents was enough to steer the answer in around 90% of cases. See <a href="data_poisoning.html">Data Poisoning</a> for more.</p>
+
+          <h4>3. Indirect prompt injection</h4>
+          <p>A retrieved chunk is just text, and a model cannot reliably tell data from instructions. What makes RAG special is reach: one planted document can hijack the answer for every user whose question retrieves it. When the RAG system can also take actions, this becomes goal hijacking, covered in <a href="agentic_security.html#owasp-agentic-top-10">Agentic Security</a>.</p>
+
+          <h4>4. Embedding inversion</h4>
+          <p>Embeddings look like random numbers, but they are not anonymous. The Vec2Text research (EMNLP 2023) recovered 92% of 32-token texts exactly from their embeddings, and recovered full names from clinical notes. Treat a vector database as sensitive as the documents it came from.</p>
+
+          <h4>5. Exposed vector databases</h4>
+          <p>Vector databases are new infrastructure, and they are often deployed quickly: open to the network, without authentication, with no logging of who queried what. They deserve the same hardening as any other database.</p>
+
+          <h3>How to Secure a RAG System</h3>
+          <table>
+            <tr><th>Risk</th><th>Control</th></tr>
+            <tr><td>Oversharing</td><td>Filter chunks at retrieval time by the asking user's own access rights, not by a service account that can read everything. Do not index locations nobody has reviewed.</td></tr>
+            <tr><td>Knowledge base poisoning</td><td>Treat write access to indexed sources as write access to the AI's answers: limit it, log changes, and re-index only reviewed content.</td></tr>
+            <tr><td>Indirect prompt injection</td><td>Mark retrieved text clearly as data, separate from system instructions, and never let it trigger actions without checks.</td></tr>
+            <tr><td>Embedding inversion</td><td>Remove secrets and personal data before embedding, and classify the vector database at the same level as its source documents.</td></tr>
+            <tr><td>Exposed vector database</td><td>Authentication, encryption, network restrictions and query logging, like any production database.</td></tr>
+          </table>
+          <p>Then test it: add poisoned documents and injection payloads to your <a href="security-testing.html">security testing</a>, and map findings to LLM08 (Vector and Embedding Weaknesses) in the <a href="owaspllm.html">OWASP Top 10 for LLMs</a>.</p>
+
+          <h3>Conclusion</h3>
+          <p>RAG moves company knowledge out of the model and into a pipeline you control. That is good news, as long as you actually control it: who can write to the sources, who can retrieve each chunk, and what the model is allowed to do with what it reads.</p>
+
+          <h3>FAQ</h3>
+          <h4>What is RAG security?</h4>
+          <p>RAG security is the protection of retrieval-augmented generation systems: the documents in the knowledge base, the vector database that stores their embeddings, the retrieval step that picks what the model sees, and the answers it produces. The main risks are oversharing, knowledge base poisoning, indirect prompt injection and leakage through embeddings.</p>
+          <h4>Is RAG safer than fine-tuning?</h4>
+          <p>For sensitive data, usually yes. RAG keeps data outside the model, so you can delete a document or change who may retrieve it. Fine-tuning writes data into the model weights, where it cannot be selectively removed. RAG still leaks if retrieval ignores permissions.</p>
+          <h4>Are embeddings sensitive data?</h4>
+          <p>Yes. Research such as Vec2Text has shown that text can be reconstructed from its embeddings with high accuracy, so a vector database should be protected like the documents it was built from.</p>
+        </div>
+      </article>
+    <p class="app-footer-note">Partly written by AI, controlled by human.</p>
+    </main>
+  </body>
+</html>
