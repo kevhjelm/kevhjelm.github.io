@@ -57,6 +57,14 @@
           <p>The Model Context Protocol (MCP) is an open standard, introduced by Anthropic, that defines a common way for AI models to connect to external tools, data sources, and services. Instead of every application building its own custom integration for every AI model, MCP gives both sides a shared protocol to speak.</p>
         </header>
         <div class="post-content">
+          <aside class="tldr">
+            <p class="tldr-title">TL;DR</p>
+            <ul>
+              <li>MCP is a standard way to connect AI models to tools and data: build one MCP server, and any MCP-compatible model can use it.</li>
+              <li>The main risks: hidden instructions in tool descriptions (tool poisoning), servers that change after approval (rug pulls), malicious data in tool results, and lookalike or unapproved servers.</li>
+              <li>Treat every MCP server like a third-party dependency: review its tool descriptions, pin versions, install only from an approved list and route calls through a gateway.</li>
+            </ul>
+          </aside>
           <h3>Why is MCP Important?</h3>
           <p>Before MCP, connecting an AI model to a database, an API, or a file system meant writing a bespoke integration for that specific model and that specific tool. Every new combination of model and data source multiplied the integration work. MCP solves this "M×N" problem by acting as a universal connector, similar to how USB-C standardized device charging and data transfer: build one MCP server for your tool, and any MCP-compatible model can use it.</p>
 

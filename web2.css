@@ -284,6 +284,30 @@ pre code {
   background: var(--color-overlay-10)
 }
 
+/* TL;DR summary box at the top of articles */
+.tldr {
+  margin: 0 0 2em;
+  padding: .8em 1.2em;
+  border-left: .4em solid var(--color-accent-border);
+  background: var(--color-overlay-10);
+  border-radius: 0 .3em .3em 0
+}
+
+.tldr-title {
+  margin: 0 0 .3em;
+  font-weight: 700;
+  color: var(--color-heading)
+}
+
+.tldr ul {
+  margin: 0;
+  padding-left: 1.2em
+}
+
+.tldr li {
+  margin: .25em 0
+}
+
 .post-meta {
   font-size: .8em
 }

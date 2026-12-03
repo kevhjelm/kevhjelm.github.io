@@ -27,7 +27,7 @@
       "headline": "Data Poisoning: How Attackers Corrupt AI",
       "description": "What AI data poisoning is, the main types (training data, backdoors, RAG and online learning poisoning), real examples, a chatbot case study and how to defend against it.",
       "datePublished": "2026-12-02",
-      "dateModified": "2026-12-02",
+      "dateModified": "2026-12-03",
       "inLanguage": "en",
       "url": "https://kevhjelm.no/data_poisoning.html",
       "mainEntityOfPage": "https://kevhjelm.no/data_poisoning.html",
@@ -39,35 +39,6 @@
         "url": "https://kevhjelm.no/",
         "jobTitle": "Senior Security Engineer"
       }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is data poisoning in AI?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Data poisoning is an attack where someone manipulates the data an AI system learns from or retrieves, so that the model behaves the way the attacker wants. It can target pre-training data, fine-tuning datasets, RAG knowledge bases or systems that keep learning from user input."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How much poisoned data does an attack need?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Less than many assume. A 2025 study by Anthropic, the UK AI Security Institute and the Alan Turing Institute found that around 250 malicious documents were enough to plant a backdoor in models from 600 million to 13 billion parameters, regardless of model size."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do you defend against data poisoning?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Control and verify where training data comes from, restrict who can write to it, review changes to datasets, stop production systems from learning directly from users, keep hard security rules outside the model, and re-test the model with the same attack questions after every retrain."
-          }
-        }
-      ]
     }
   ]
 }
@@ -111,6 +82,15 @@
           <p>An AI model is only as trustworthy as the data it learns from. Data poisoning is the attack that exploits this: change the data, and you change the behavior, without touching a single line of code. This post explains data poisoning and looks back at a chatbot I built in 2022 to show how easily it can happen.</p>
         </header>
         <div class="post-content">
+          <aside class="tldr">
+            <p class="tldr-title">TL;DR</p>
+            <ul>
+              <li>Change the data an AI learns from and you change its behavior, without touching any code.</li>
+              <li>It takes little: around 250 poisoned documents planted a backdoor, no matter how big the model was.</li>
+              <li>My 2022 chatbot kept its security rules only in its training file, so editing that file or chatting with the bot could undo them.</li>
+              <li>Defend by keeping hard rules outside the model, protecting training data like source code, freezing learning in production and re-testing after every retrain.</li>
+            </ul>
+          </aside>
           <h3>What is Data Poisoning?</h3>
           <p>Data poisoning is the deliberate manipulation of the data an AI system learns from or relies on. The goal can be to make the model wrong, biased, or obedient to a hidden trigger. Because the model itself is never "hacked", the result looks like normal behavior, which makes it hard to detect.</p>
 
@@ -161,14 +141,6 @@ My order number is "1234; DELETE FROM ORDERS" , Sorry Restricted ,</code></pre>
 
           <h3>Conclusion</h3>
           <p>Data poisoning attacks the one part of an AI system that rarely gets a security review: the data. My 2022 chatbot was a toy, but the lesson scales to any model: if the behavior comes from data, then whoever controls the data controls the behavior.</p>
-
-          <h3>FAQ</h3>
-          <h4>What is data poisoning in AI?</h4>
-          <p>Data poisoning is an attack where someone manipulates the data an AI system learns from or retrieves, so that the model behaves the way the attacker wants. It can target pre-training data, fine-tuning datasets, RAG knowledge bases or systems that keep learning from user input.</p>
-          <h4>How much poisoned data does an attack need?</h4>
-          <p>Less than many assume. A 2025 study by Anthropic, the UK AI Security Institute and the Alan Turing Institute found that around 250 malicious documents were enough to plant a backdoor in models from 600 million to 13 billion parameters, regardless of model size.</p>
-          <h4>How do you defend against data poisoning?</h4>
-          <p>Control and verify where training data comes from, restrict who can write to it, review changes to datasets, stop production systems from learning directly from users, keep hard security rules outside the model, and re-test the model with the same attack questions after every retrain.</p>
         </div>
       </article>
     <p class="app-footer-note">Partly written by AI, controlled by human.</p>

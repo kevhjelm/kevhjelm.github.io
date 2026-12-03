@@ -27,7 +27,7 @@
       "headline": "RAG Security: Risks in Retrieval-Augmented Generation",
       "description": "What RAG security is: how retrieval-augmented generation works, its main risks (oversharing, knowledge base poisoning, prompt injection, embedding inversion) and how to secure a RAG system.",
       "datePublished": "2026-12-02",
-      "dateModified": "2026-12-02",
+      "dateModified": "2026-12-03",
       "inLanguage": "en",
       "url": "https://kevhjelm.no/rag_security.html",
       "mainEntityOfPage": "https://kevhjelm.no/rag_security.html",
@@ -39,35 +39,6 @@
         "url": "https://kevhjelm.no/",
         "jobTitle": "Senior Security Engineer"
       }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is RAG security?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "RAG security is the protection of retrieval-augmented generation systems: the documents in the knowledge base, the vector database that stores their embeddings, the retrieval step that picks what the model sees, and the answers it produces. The main risks are oversharing, knowledge base poisoning, indirect prompt injection and leakage through embeddings."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is RAG safer than fine-tuning?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For sensitive data, usually yes. RAG keeps data outside the model, so you can delete a document or change who may retrieve it. Fine-tuning writes data into the model weights, where it cannot be selectively removed. RAG still leaks if retrieval ignores permissions."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Are embeddings sensitive data?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Research such as Vec2Text has shown that text can be reconstructed from its embeddings with high accuracy, so a vector database should be protected like the documents it was built from."
-          }
-        }
-      ]
     }
   ]
 }
@@ -111,6 +82,14 @@
           <p>Retrieval-Augmented Generation (RAG) is how most companies connect a language model to their own documents. It is also a new place for data to leak and for attackers to plant content. This post covers how RAG works, the main RAG security risks and how to reduce them.</p>
         </header>
         <div class="post-content">
+          <aside class="tldr">
+            <p class="tldr-title">TL;DR</p>
+            <ul>
+              <li>RAG gives a model your documents at question time. The knowledge lives in a vector database, not in the model.</li>
+              <li>The main risks: users retrieving documents they should not see, poisoned documents (five crafted texts can steer an answer around 90% of the time), prompt injection hidden in retrieved text, and embeddings that can be turned back into text.</li>
+              <li>The fix: filter retrieval by each user's own permissions, control who can write to indexed sources, and protect the vector database like the documents it came from.</li>
+            </ul>
+          </aside>
           <h3>What is RAG?</h3>
           <p>RAG lets a model answer with information it was never trained on. Instead of changing the model, the application looks up relevant documents at question time and pastes them into the prompt as context. The model stays the same; the knowledge lives in a separate store that you control.</p>
 
@@ -161,14 +140,6 @@
 
           <h3>Conclusion</h3>
           <p>RAG moves company knowledge out of the model and into a pipeline you control. That is good news, as long as you actually control it: who can write to the sources, who can retrieve each chunk, and what the model is allowed to do with what it reads.</p>
-
-          <h3>FAQ</h3>
-          <h4>What is RAG security?</h4>
-          <p>RAG security is the protection of retrieval-augmented generation systems: the documents in the knowledge base, the vector database that stores their embeddings, the retrieval step that picks what the model sees, and the answers it produces. The main risks are oversharing, knowledge base poisoning, indirect prompt injection and leakage through embeddings.</p>
-          <h4>Is RAG safer than fine-tuning?</h4>
-          <p>For sensitive data, usually yes. RAG keeps data outside the model, so you can delete a document or change who may retrieve it. Fine-tuning writes data into the model weights, where it cannot be selectively removed. RAG still leaks if retrieval ignores permissions.</p>
-          <h4>Are embeddings sensitive data?</h4>
-          <p>Yes. Research such as Vec2Text has shown that text can be reconstructed from its embeddings with high accuracy, so a vector database should be protected like the documents it was built from.</p>
         </div>
       </article>
     <p class="app-footer-note">Partly written by AI, controlled by human.</p>

@@ -19,39 +19,29 @@
     <script>(function(){try{var t=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
     <script src="theme.js" defer></script>
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "TechArticle",
-          "headline": "Agentic Security: How to Secure AI Agents",
-          "description": "What agentic security is and how to secure AI agents: the OWASP Top 10 for Agentic Applications, MAESTRO threat modeling, semantic privilege escalation, agent integrity and a practical roadmap.",
-          "datePublished": "2026-11-21",
-          "dateModified": "2026-11-21",
-          "inLanguage": "en",
-          "url": "https://kevhjelm.no/agentic_security.html",
-          "mainEntityOfPage": "https://kevhjelm.no/agentic_security.html",
-          "image": "https://kevhjelm.no/me3.jpg",
-          "keywords": "agentic security, agentic AI security, AI agent security, OWASP Agentic Top 10, MAESTRO, semantic privilege escalation, MCP security, prompt injection",
-          "author": { "@type": "Person", "name": "Kevin Hjelmtveit", "url": "https://kevhjelm.no/", "jobTitle": "Security consultant" }
-        },
-        {
-          "@type": "FAQPage",
-          "mainEntity": [
-            { "@type": "Question", "name": "What is agentic security?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Agentic security is the practice of securing AI agents: software that perceives its environment, reasons, uses tools and takes actions with real credentials. It covers the agent's identity and permissions, the tools and data it can reach, the content it consumes, and whether its behavior matches the task it was given." } },
-            { "@type": "Question", "name": "How is agentic security different from LLM security?",
-              "acceptedAnswer": { "@type": "Answer", "text": "LLM security focuses on the model's inputs and outputs, such as prompt injection and data leakage in answers. Agentic security adds everything the agent can do: tool calls, credentials, memory, multi-agent communication and actions that are executed automatically, at machine speed, across many systems." } },
-            { "@type": "Question", "name": "What is semantic privilege escalation?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Semantic privilege escalation is when an AI agent uses permissions it legitimately has to do something outside the scope of the task it was given, for example searching a drive for API keys while it was only asked to summarize a document. No permission check fails, which is why it is hard to detect." } },
-            { "@type": "Question", "name": "What is the OWASP Top 10 for Agentic Applications?",
-              "acceptedAnswer": { "@type": "Answer", "text": "It is OWASP's list of the ten most important security risks for agentic AI, numbered ASI01 to ASI10: agent goal hijack, tool misuse, identity and privilege abuse, supply chain vulnerabilities, unexpected code execution, memory and context poisoning, insecure inter-agent communication, cascading failures, human-agent trust exploitation and rogue agents." } },
-            { "@type": "Question", "name": "Where should I start with AI agent security?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Start with visibility. Build an inventory of the agents, models, MCP servers and connectors in use, including shadow AI, then classify them by risk, define what each agent is allowed to do, detect deviations and finally enforce policy at runtime." } }
-          ]
-        }
-      ]
+      "@type": "TechArticle",
+      "headline": "Agentic Security: How to Secure AI Agents",
+      "description": "What agentic security is and how to secure AI agents: the OWASP Top 10 for Agentic Applications, MAESTRO threat modeling, semantic privilege escalation, agent integrity and a practical roadmap.",
+      "datePublished": "2026-11-21",
+      "dateModified": "2026-12-03",
+      "inLanguage": "en",
+      "url": "https://kevhjelm.no/agentic_security.html",
+      "mainEntityOfPage": "https://kevhjelm.no/agentic_security.html",
+      "image": "https://kevhjelm.no/me3.jpg",
+      "keywords": "agentic security, agentic AI security, AI agent security, OWASP Agentic Top 10, MAESTRO, semantic privilege escalation, MCP security, prompt injection",
+      "author": {
+        "@type": "Person",
+        "name": "Kevin Hjelmtveit",
+        "url": "https://kevhjelm.no/",
+        "jobTitle": "Senior Security Engineer"
+      }
     }
+  ]
+}
     </script>
   </head>
   <body>
@@ -92,6 +82,14 @@
           <p><strong>Agentic security</strong> is the practice of securing AI agents: software that doesn't just answer questions, but reads your email, queries databases, calls APIs and takes actions with real credentials, on real systems, at machine speed. The security question changes with it. With a chatbot we asked "did the user approve this?". With an agent we have to ask <strong>"is the agent doing what it was asked to do?"</strong> This post covers what agentic AI is, the new attack surface, the OWASP Top 10 for Agentic Applications, how to threat model agents, and a practical roadmap for securing them.</p>
         </header>
         <div class="post-content">
+          <aside class="tldr">
+            <p class="tldr-title">TL;DR</p>
+            <ul>
+              <li>AI agents act on their own with real credentials across many systems, so the question changes from "is it allowed?" to "is it doing what it was asked?"</li>
+              <li>The main risks are listed in the OWASP Top 10 for Agentic Applications (ASI01&ndash;ASI10). The hardest to spot is semantic privilege escalation: an agent using permissions it legitimately has for something outside its task.</li>
+              <li>Start with visibility: inventory agents, MCP servers and shadow AI. Then apply least privilege, human approval for risky actions and runtime monitoring.</li>
+            </ul>
+          </aside>
 
           <h2 id="what-is-agentic-ai">What is agentic AI?</h2>
           <p>An AI agent is software that pursues a goal on its own. Most agents have some or all of these five capabilities:</p>
@@ -290,17 +288,7 @@ Permissions: authorized   Behavior: active   Intended purpose: violated</code></
             <tr><td><strong>Transaction forensics</strong></td><td>Reconstructing the full chain from user request through every agent action to the outcome.</td></tr>
           </table>
 
-          <h2 id="faq">Frequently asked questions</h2>
-          <h3>What is agentic security?</h3>
-          <p>Agentic security is the practice of securing AI agents: software that perceives its environment, reasons, uses tools and takes actions with real credentials. It covers the agent's identity and permissions, the tools and data it can reach, the content it consumes, and whether its behavior matches the task it was given.</p>
-          <h3>How is agentic security different from LLM security?</h3>
-          <p>LLM security focuses on the model's inputs and outputs, such as prompt injection and data leakage in answers. Agentic security adds everything the agent can <em>do</em>: tool calls, credentials, memory, multi-agent communication and actions that are executed automatically, at machine speed, across many systems.</p>
-          <h3>What is the OWASP Top 10 for Agentic Applications?</h3>
-          <p>OWASP's list of the ten most important risks for agentic AI, numbered ASI01 to ASI10, from agent goal hijack to rogue agents. See the <a href="#owasp-agentic-top-10">table above</a>.</p>
-          <h3>Where should I start with AI agent security?</h3>
-          <p>With visibility. Build an inventory of the agents, models, MCP servers and connectors in use, including shadow AI. Then classify by risk, define what each agent may do, detect deviations and finally enforce at runtime.</p>
-
-          <h3>Conclusion</h3>
+          <h2 id="conclusion">Conclusion</h2>
           <p>Agentic AI is already here: agents access enterprise systems, make decisions and take actions today. Use the frameworks (OWASP for the risks, MAESTRO for threat modeling), start with visibility, protect both the content flowing into agents and what they do at runtime, and move from "does it have permission?" to continuously verifying that behavior matches intent.</p>
         </div>
       </article>
