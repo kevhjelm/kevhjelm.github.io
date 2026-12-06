@@ -76,6 +76,18 @@
             <li><strong>Enforcing User-Based Policies:</strong> Creating rules based on user identities rather than IP addresses.</li>
           </ul>
 
+          <h3>Firewalls in Industrial Networks</h3>
+          <p>Firewalls matter even more in industrial control systems (ICS) and SCADA networks, which run power grids, water treatment and factories. Many industrial protocols were designed for isolated networks and have no authentication or encryption, so anyone who can reach the device can send it commands:</p>
+          <table>
+            <tr><th>Protocol</th><th>Typical use</th><th>Security weakness</th></tr>
+            <tr><td>Modbus</td><td>PLCs, sensors and HMIs</td><td>No authentication or encryption; any device on the network can read or write values.</td></tr>
+            <tr><td>DNP3</td><td>Utilities, control centers talking to remote stations</td><td>Open to eavesdropping, spoofing, replay and man-in-the-middle attacks unless Secure Authentication is used.</td></tr>
+            <tr><td>Profibus</td><td>Field devices in factories and process plants</td><td>No authentication; a rogue node can pretend to be the master.</td></tr>
+            <tr><td>ICCP (TASE.2)</td><td>Data exchange between power control centers</td><td>Limited security; a compromised station can manipulate the session. A secure version adds certificates and encryption.</td></tr>
+            <tr><td>OPC UA</td><td>Data exchange between industrial software</td><td>Built-in certificate-based encryption, but only as strong as its configuration.</td></tr>
+          </table>
+          <p>Because the protocols cannot protect themselves, the network has to. Separate IT and OT into zones with a DMZ between them, allow only the connections each zone needs, and use firewalls that understand industrial protocols. An NGFW that can identify Modbus or DNP3 functions can, for example, let an HMI read values while blocking write commands. I cover these protocols in more detail in my paper <a href="Industrial_Network_Protocols.pdf">Industrial Network Protocols</a> (Norwegian University of Science and Technology, NTNU, 2021).</p>
+
           <h3>Palo Alto Networks: Leading the Pack in Cybersecurity</h3>
           <p>Palo Alto Networks is renowned for its cutting-edge NGFWs, offering unparalleled security and performance. Here’s what sets them apart:</p>
           <h4>Key Features:</h4>
